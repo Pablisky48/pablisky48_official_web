@@ -1389,6 +1389,7 @@ function loop() {
 <div id="achToast" class="ach-toast" role="status" aria-live="polite"><span class="t1">&iexcl;LOGRO DESBLOQUEADO!</span><span id="achToastName"></span></div>
 
 <script>
+  const horaCarga = Date.now();
   const loaderTextEl = document.getElementById('loaderText');
   const loaderEl = document.getElementById('loader');
   const bootLines = [
@@ -1959,16 +1960,16 @@ function loop() {
       help(){
         lineas([
           'Comandos disponibles:',
-          '  help            - esta lista',
-          '  about / whoami  - quién soy',
-          '  proyectos       - mis juegos',
-          '  redes           - mis redes sociales',
-          '  contacto        - cómo escribirme',
-          '  echo <texto>    - repite lo que escribas',
-          '  date            - fecha y hora',
-          '  matrix          - ???',
-          '  clear / cls     - limpiar la pantalla',
-          '  exit            - salir de la consola'
+          '  help / about / whoami / proyectos / redes / contacto',
+          '  youtube / discord / instagram / tiktok / steam',
+          '  mugen / videojuegos / donar',
+          '  color <verde|rojo|azul|ambar>   - cambia el acento de la página',
+          '  tema <claro|oscuro>             - cambia la iluminación',
+          '  echo <texto> / date / uptime / historial',
+          '  neofetch / banner / version / creditos',
+          '  fortune / coffee / hack / cowsay <texto>',
+          '  clear / cls / exit',
+          '  (y algún que otro secreto...)'
         ]);
       },
       about(){ COMANDOS.whoami(); },
@@ -2008,8 +2009,203 @@ function loop() {
       konami(){ linea('↑ ↑ ↓ ↓ ← → ← → B A ... probalo con el teclado.', 'dim'); },
       matrix(){ linea('Despertando...', 'dim'); matrixOn(); },
       exit(){ linea('Saliendo de la consola...', 'dim'); location.hash = ''; },
-      salir(){ COMANDOS.exit(); }
+      salir(){ COMANDOS.exit(); },
+
+      youtube(){ linea('youtube.com/@k49gamer_original', 'amb'); },
+      discord(){ linea('Unite al server desde la sección "Sobre mí".', 'amb'); },
+      instagram(){ linea('@pablisky48_official', 'amb'); },
+      tiktok(){ linea('@pablisky48_official_arg', 'amb'); },
+      steam(){ linea('steamcommunity.com/id/Pablisky48', 'amb'); },
+      mugen(){ linea('Apartado exclusivo de Mugen desbloqueado. Escribí: ir mugen', 'dim'); },
+      videojuegos(){ linea('Apartado exclusivo de Videojuegos desbloqueado. Escribí: ir videojuegos', 'dim'); },
+      donar(){ lineas(['No es obligatorio, ¡pero se agradece!', 'Mirá la sección "Donaciones" para el alias y el CBU.'], 'amb'); },
+      ir(args){
+        const destino = (args[0] || '').toLowerCase();
+        const validos = ['mugen', 'videojuegos', 'consola', 'canal', 'listas', 'amigos', 'jugar', 'pedidos', 'donacion', 'faq'];
+        if (validos.includes(destino)) { linea('Vamos a #' + destino + ' ...', 'dim'); location.hash = destino; }
+        else linea('Uso: ir <sección>. Probá "ls" para ver los nombres.', 'err');
+      },
+      color(args){
+        const pedido = (args[0] || '').toLowerCase();
+        const MAPA = { verde:'green', rojo:'red', azul:'blue', ambar:'amber', 'ámbar':'amber' };
+        const valor = MAPA[pedido];
+        if (!valor) { linea('Uso: color <verde|rojo|azul|ambar>', 'err'); return; }
+        acentoActual = aplicarAcento(valor);
+        try { localStorage.setItem(ACENTO_KEY, acentoActual); } catch(e){}
+        unlock('estilo');
+        linea('Acento cambiado a ' + pedido + '.', 'amb');
+      },
+      tema(args){
+        const pedido = (args[0] || '').toLowerCase();
+        if (pedido !== 'claro' && pedido !== 'oscuro') { linea('Uso: tema <claro|oscuro>', 'err'); return; }
+        const valor = pedido === 'claro' ? 'light' : 'dark';
+        applyTheme(valor);
+        try { localStorage.setItem('pablisky48-theme', valor); } catch(e){}
+        unlock('suave');
+        linea('Iluminación en modo ' + pedido + '.', 'amb');
+      },
+      uptime(){
+        const seg = Math.max(0, Math.floor((Date.now() - horaCarga) / 1000));
+        const m = Math.floor(seg / 60), s = seg % 60;
+        linea('Hace ' + m + ' min ' + s + ' seg que entraste a la página.');
+      },
+      version(){ linea('Pablisky48 Web v2.0 — build arcade/pixel.'); },
+      creditos(){ lineas(['Diseñada y programada con Claude, de Anthropic.', 'Pixel art, logo y avatar: Pablisky48.'], 'dim'); },
+      historial(){
+        if (!historial.length) { linea('Todavía no escribiste nada.', 'dim'); return; }
+        historial.forEach((h, i) => linea((i + 1) + '  ' + h));
+      },
+      banner(){ lineas(['=== PABLISKY48 — TERMINAL ===', 'Manzone, Partido de Pilar.'], 'dim'); },
+      neofetch(){
+        lineas([
+          '        .-.        pablisky48@web',
+          '       (o.o)       ----------------',
+          "        |=|        OS: Pablisky48 Web",
+          '       __|__       Motor: HTML + CSS + JS',
+          "      //.=.\\      Fuente: Silkscreen (pixel)",
+          "     // .=. \\     Tema: " + (rootEl.getAttribute('data-theme') === 'light' ? 'claro' : 'oscuro'),
+          "     \\.=.=./     Acento: " + ({ green:'verde', red:'rojo', blue:'azul', amber:'ámbar' }[acentoActual] || acentoActual),
+          "      `-----`      Uptime: ver 'uptime'"
+        ]);
+      },
+      fortune(){
+        const frases = [
+          'Todo juego empieza con un cubo que salta.',
+          'Un bug no resuelto hoy es una anécdota mañana.',
+          'El agua siempre sube en "Los Bathrooms de Arregui". Corré.',
+          'Guardá seguido. Siempre.',
+          'El mejor código es el que después entendés vos mismo.'
+        ];
+        linea(frases[Math.floor(Math.random() * frases.length)], 'dim');
+      },
+      coffee(){ linea('418: soy una pava, no una cafetera. (Si querés invitarme algo, mirá "donar")', 'err'); },
+      hack(){
+        lineas(['Iniciando hackeo...', '[##########] 100%'], 'dim');
+        setTimeout(() => linea('Es chiste. Acá no hay nada que hackear. 😄', 'amb'), 300);
+      },
+      cowsay(args){
+        const txt = args.join(' ') || 'Muuu';
+        const raya = '_'.repeat(txt.length + 2);
+        lineas([
+          ' ' + raya,
+          '< ' + txt + ' >',
+          ' ' + '-'.repeat(txt.length + 2),
+          '        \\   ^__^',
+          '         \\  (oo)\\_______',
+          '            (__)\\       )\\/\\',
+          "                ||----w |",
+          '                ||     ||'
+        ]);
+      }
     };
+
+    // --- tanda 2: comandos de puro texto, por tabla (más fácil de mantener) ---
+    const SIMPLE = {
+      joni:    ['Mi primo Joni: youtube.com/@jonitvromeo7743'],
+      franco:  ['Mi amigo Franco: youtube.com/@franpaintdan'],
+      tomas:   ['Mi amigo Tomas: youtube.com/@Tomas145k'],
+      zack:    ['Mi amigo Zack: youtube.com/@z4ck_417'],
+      fnaf:      ['Juego de terror estilo FNAF, hecho en HTML, CSS y JavaScript puro.'],
+      cubejumper:['Cube Jumper: arcade de saltar cubos. Jugalo en la pestaña "Jugar".'],
+      bathrooms: ['Los Bathrooms de Arregui: plataformero 3D en Godot. El agua siempre sube.'],
+      godot:     ['Godot 4.x: el motor con el que estoy aprendiendo a hacer juegos 3D.'],
+      unpaz:     ['Estudio Producción y Desarrollo de Videojuegos en la UNPAZ.'],
+      pilar:     ['Manzone, Partido de Pilar, Buenos Aires. De ahí soy.'],
+      manzone:   ['Mi lugar: Manzone, Partido de Pilar.'],
+      canal:     ['Canal de YouTube: tutoriales, soluciones y desarrollo de videojuegos.'],
+      uname:  ['Pablisky48Web 2.0 arcade-pixel x86_64'],
+      id:     ['uid=48(pablisky) gid=48(creadores) grupos=48(gamers)'],
+      env:    ['TEMA=' + (rootEl.getAttribute('data-theme') || 'oscuro'), 'ACENTO=verde (o el que hayas puesto)'],
+      ps:     ['PID   COMANDO', '1     consola', '2     musica-de-ambiente', '3     cube-jumper'],
+      top:    ['Usando el 100% de la nostalgia.'],
+      df:     ['Espacio libre: todo el que haga falta para más juegos.'],
+      free:   ['RAM libre: suficiente para un cubo que salta.'],
+      whois:  ['Pablisky48 — creador de contenido y estudiante de videojuegos.'],
+      duck:        ['   __', '<(o )___', ' ( .__> /', '  ----'],
+      dog:         ['  / ---', ' (    @ ---', '  /         O', ' /   -----/', '----/   U'],
+      ghost:       [' .----.', '/ o   o  .', '|    ^    |', ' .  --  /', '  |||||||'],
+      trophy:      ['   ___________', '  (.==_==_=_.)', '  .-|:      |-.', ' | (|:.     |) |', '  (-|:.     |-)', '    (::.    )', '     (::.  .)', '       ) (', '     _.   ._'],
+      heart:       [' ** **', '*     *', '*     *', ' *   *', '  * *', '   *'],
+      skull:       [' .------.', '/  .      .  .', '|  :      :  |', ' .  ----  /', '  (-.____.-)'],
+      rocket:      ['   /..', '  /  ..', ' |----|', ' |CUBE|', ' |----|', '/|    |.', ' |    |', ' (-..-)', '  /  ..', ' /    ..', '( flap )'],
+      controller:  [' _______________ ', '|  _         _  |', '| (_)   ^   (_) |', '|      < >      |', '|_______________|'],
+      pacman:      ['   .--.', '  / _  . <', '  (_)_/'],
+      invader:     ['  .   .  ', ' XXXXXXX ', 'XX     XX', ' X     X '],
+      coin:        ['  _____ ', ' /     .', '|   $   |', ' -----/ '],
+      gameover:    ['=== GAME OVER ===', 'Continuar? (escribi exit para salir de verdad)'],
+      '1up':       ['1UP! +1 vida. (simbólica, no suma nada, pero se siente bien)', 'amb'],
+      pressstart:  ['PRESS START — ya empezaste, bienvenido.'],
+      start:       ['PRESS START — ya empezaste, bienvenido.'],
+      insertcoin:  ['INSERT COIN — tranquilo, esta consola es gratis.'],
+      highscore:   ['Tu mejor puntaje en Cube Jumper queda guardado en tu navegador. Andá a "Jugar".'],
+      combo:       ['x1 x2 x3 x4... ¡COMBO! (de comandos, en este caso)'],
+      cheatcode:   ['El código secreto de esta página ya lo estás buscando bien. Seguí así.'],
+      newgame:     ['Partida nueva: recargá la página y arrancás desde cero (menos tus logros).'],
+      motivacion:  ['Un juego terminado feo le gana siempre a uno perfecto que nunca se termina.'],
+      consejo:     ['Guardá tu proyecto con control de versiones desde el día uno. Gracias a vos del futuro.'],
+      quote:       ['"El agua siempre sube." — Los Bathrooms de Arregui'],
+      meaning:     ['42. (La respuesta, no la pregunta.)'],
+      error:       ['Error 418: soy una tetera, no un error real.', 'err'],
+      '404':       ['404: comando no encontrado, pero vos sí.', 'err'],
+      loading:     ['Cargando... [##########] listo.'],
+      anthropic:   ['Esta página la armé charlando con Claude, de Anthropic.'],
+      claude:      ['Hola! Soy mencionado seguido por acá. 🙂'],
+      secret:      ['Ya encontraste uno con solo escribir esto. Hay más dando vueltas.'],
+      bye:         ['¡Nos vemos! Escribí "exit" para salir de la consola.'],
+      achievement: ['Tenés un panel de logros arriba, en la estrella ★. Esto no desbloquea nada, es solo flavor text.'],
+      continuar:   ['No hay partidas guardadas. Pero la página sí recuerda tus logros.'],
+      bienvenido:  ['¡Bienvenido a la terminal de Pablisky48!'],
+      bienvenida:  ['¡Bienvenida a la terminal de Pablisky48!'],
+      fav:         ['Mi favorito para jugar ahora: Cube Jumper. Para programar: Godot.']
+    };
+    Object.keys(SIMPLE).forEach(k => {
+      const valor = SIMPLE[k];
+      const clase = (valor.length > 1 && typeof valor[valor.length - 1] === 'string' && ['err','dim','amb'].includes(valor[valor.length - 1])) ? valor.pop() : undefined;
+      COMANDOS[k] = () => lineas(valor, clase);
+    });
+
+    // --- tanda 2: comandos con lógica propia ---
+    Object.assign(COMANDOS, {
+      calc(args){
+        const expr = args.join('');
+        if (!/^[0-9+\-*/().\s]+$/.test(expr) || !expr) { linea('Uso: calc <cuenta>. Ej: calc 2+2*3', 'err'); return; }
+        try { linea(expr + ' = ' + Function('"use strict"; return (' + expr + ')')()); }
+        catch(e){ linea('No pude calcular eso.', 'err'); }
+      },
+      random(args){
+        const min = parseInt(args[0], 10), max = parseInt(args[1], 10);
+        if (isNaN(min) || isNaN(max)) { linea('Uso: random <min> <max>', 'err'); return; }
+        linea(String(Math.floor(Math.random() * (max - min + 1)) + min));
+      },
+      dice(){ linea('🎲 Salió: ' + (1 + Math.floor(Math.random() * 6))); },
+      flip(){ linea(Math.random() < 0.5 ? 'Cara' : 'Ceca'); },
+      choose(args){
+        const opciones = args.join(' ').split(',').map(s => s.trim()).filter(Boolean);
+        if (opciones.length < 2) { linea('Uso: choose a, b, c', 'err'); return; }
+        linea('Elijo: ' + opciones[Math.floor(Math.random() * opciones.length)], 'amb');
+      },
+      reverse(args){ linea(args.join(' ').split('').reverse().join('') || ''); },
+      upper(args){ linea(args.join(' ').toUpperCase()); },
+      lower(args){ linea(args.join(' ').toLowerCase()); },
+      leet(args){
+        const mapa = { a:'4', e:'3', i:'1', o:'0', s:'5', t:'7' };
+        linea(args.join(' ').toLowerCase().replace(/[aeiost]/g, c => mapa[c]));
+      },
+      clap(args){ linea(args.join(' 👏 ') || '👏'); },
+      ping(){ linea('pong (' + (1 + Math.floor(Math.random() * 20)) + ' ms)'); },
+      comandos(){ linea('Comandos disponibles: ' + Object.keys(COMANDOS).length + '. Escribí "help" para ver los principales.'); },
+      logros(){ linea(logrosOk.length + '/' + LOGROS.length + ' logros desbloqueados. Mirá la estrella ★ de arriba para verlos.'); },
+      man(args){
+        const MAN = {
+          help:'Lista los comandos principales.', color:'Cambia el acento de la página: verde, rojo, azul o ambar.',
+          tema:'Cambia la iluminación: claro u oscuro.', ir:'Te lleva a una sección por su nombre.',
+          cowsay:'Una vaca de ASCII dice lo que le escribas.', calc:'Calculadora simple: +, -, *, /.',
+          echo:'Repite el texto que le pases.'
+        };
+        const nombre = (args[0] || '').toLowerCase();
+        linea(MAN[nombre] || ('No hay manual para "' + nombre + '". Probá con: help, color, tema, ir, cowsay, calc, echo.'));
+      }
+    });
 
     function ejecutar(cmdTexto){
       const texto = cmdTexto.trim();
